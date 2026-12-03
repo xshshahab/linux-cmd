@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐧 Linux Command Vault — Learn by Doing</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-thumb{background:#334155;border-radius:99px}
+  ::-webkit-scrollbar-track{background:#0f172a}
+  body{background-image:radial-gradient(circle at 25px 25px,#1e293b 1px,transparent 1px);background-size:50px 50px}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .fade-up{animation:fadeUp .45s ease-out both}
+  #cursor{animation:blink 1s step-end infinite}
+  @keyframes blink{50%{opacity:0}}
+  .tab-active{background:#22d3ee!important;color:#042f2e!important;font-weight:700}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+
+<body class="bg-slate-950 text-slate-200 font-sans min-h-screen flex flex-col">
+
+<!-- ══════════════ HEADER ══════════════ -->
+<header id="top" class="sticky top-0 z-40 backdrop-blur-md bg-slate-950/80 border-b border-slate-800">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3">
+    <div class="flex items-center gap-2">
+      <span class="text-3xl">🐧</span>
+      <div>
+        <h1 class="font-bold text-lg leading-none bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">Linux Command Vault</h1>
+        <p class="text-[11px] text-slate-400">108 commands · examples · live playground</p>
+      </div>
+    </div>
+    <nav class="flex gap-1 ml-auto text-sm">
+      <button data-tab="cmds"   class="tab-btn tab-active px-3 py-1.5 rounded-lg transition">📋 Commands</button>
+      <button data-tab="term"   class="tab-btn px-3 py-1.5 rounded-lg hover:bg-slate-800 transition">🖥️ Practice</button>
+      <button data-tab="perm"   class="tab-btn px-3 py-1.5 rounded-lg hover:bg-slate-800 transition">🔐 Permissions</button>
+      <button data-tab="dates"  class="tab-btn px-3 py-1.5 rounded-lg hover:bg-slate-800 transition">📅 Date Formats</button>
+    </nav>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 py-6 w-full flex-grow">
+
+<!-- ══════════════ TAB 1 · COMMAND LIBRARY ══════════════ -->
+<section id="tab-cmds">
+  <!-- search -->
+  <div class="relative mb-4">
+    <input id="search" type="text" placeholder="🔍 Search command, purpose or example…  (try: grep, mkdir, kill)"
+           class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-11 pr-4 py-3 text-sm focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/30 outline-none placeholder:text-slate-500"/>
+    <span class="absolute left-4 top-3.5 text-slate-500">⌕</span>
+    <span id="count" class="absolute right-4 top-3 text-xs text-slate-500"></span>
+  </div>
+  <!-- category chips -->
+  <div id="cats" class="flex gap-2 overflow-x-auto pb-3 mb-4"></div>
+  <!-- cards -->
+  <div id="grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+</section>
+
+<!-- ══════════════ TAB 2 · TERMINAL SIMULATOR ══════════════ -->
+<section id="tab-term" class="hidden">
+  <div class="rounded-2xl overflow-hidden border border-slate-700 shadow-2xl">
+    <div class="bg-slate-800 px-4 py-2 flex items-center gap-2">
+      <span class="w-3 h-3 rounded-full bg-red-500"></span><span class="w-3 h-3 rounded-full bg-yellow-500"></span><span class="w-3 h-3 rounded-full bg-green-500"></span>
+      <span class="ml-3 text-xs text-slate-400 font-mono">bash — sandbox (safe to experiment!)</span>
+      <button onclick="location.reload()" class="ml-auto text-xs px-2 py-1 rounded bg-slate-700 hover:bg-slate-600">↺ reset sandbox</button>
+    </div>
+    <!-- quick-start chips -->
+    <div class="bg-slate-900 px-4 pt-3 pb-1 flex flex-wrap gap-2" id="samples"></div>
+    <div class="bg-black">
+      <div id="termOut" class="h-[52vh] overflow-y-auto p-4 font-mono text-[13px] leading-relaxed"></div>
+      <form id="termForm" class="flex items-center gap-1 px-4 pb-4 font-mono text-[13px]" autocomplete="off">
+        <span id="prompt"></span>
+        <input id="termIn" spellcheck="false" class="flex-1 bg-transparent outline-none text-emerald-300 caret-emerald-400"/>
+        <span id="cursor" class="w-2 h-4 bg-emerald-400 inline-block -mb-0.5"></span>
+        <input type="submit" hidden/>
+      </form>
+    </div>
+  </div>
+  <details class="mt-4 bg-slate-900 rounded-xl border border-slate-700 p-4">
+    <summary class="cursor-pointer font-semibold text-cyan-400 text-sm select-none">📖 Cheat-sheet of shell symbols</summary>
+    <ul class="mt-3 grid sm:grid-cols-2 lg:grid-cols-3 gap-2 text-sm text-slate-300 font-mono">
+      <li><b class="text-amber-400">*</b> — wildcard “all” (rm *.txt)</li><li><b class="text-amber-400">.</b> — current directory</li>
+      <li><b class="text-amber-400">..</b> — parent directory</li><li><b class="text-amber-400">~</b> — home directory</li>
+      <li><b class="text-amber-400">&gt;</b> — redirect + <i>overwrite</i></li><li><b class="text-amber-400">&gt;&gt;</b> — redirect + <i>append</i></li>
+      <li><b class="text-amber-400">|</b> — pipe output → next command</li><li><b class="text-amber-400">EOF</b> — finish typing in cat&nbsp;&gt;</li>
+    </ul>
+  </details>
+</section>
+
+<!-- ══════════════ TAB 3 · PERMISSIONS ══════════════ -->
+<section id="tab-perm" class="hidden max-w-3xl mx-auto">
+  <h2 class="text-xl font-bold mb-1">🔐 File Permission Explorer</h2>
+  <p class="text-slate-400 text-sm mb-6">Every permission digit is simply <b>r=4 + w=2 + x=1</b>. Toggle the boxes — the octal, the symbolic form and the ready-to-run <code class="text-emerald-400">chmod</code> command update instantly.</p>
+  <div class="grid sm:grid-cols-3 gap-4">
+    <div class="bg-slate-900 rounded-xl border border-slate-700 p-4"><h3 class="font-semibold text-cyan-400 mb-3">👤 User (owner)</h3><div class="space-y-2" data-grp="u"></div></div>
+    <div class="bg-slate-900 rounded-xl border border-slate-700 p-4"><h3 class="font-semibold text-violet-400 mb-3">👥 Group</h3><div class="space-y-2" data-grp="g"></div></div>
+    <div class="bg-slate-900 rounded-xl border border-slate-700 p-4"><h3 class="font-semibold text-pink-400 mb-3">🌍 Others</h3><div class="space-y-2" data-grp="o"></div></div>
+  </div>
+  <div class="mt-6 bg-black rounded-xl border border-slate-700 p-5 font-mono text-center">
+    <div class="text-xs text-slate-500 mb-2">octal → symbolic → command</div>
+    <div class="grid grid-cols-3 gap-3 items-center justify-items-center">
+      <span id="octalOut" class="text-3xl font-bold text-emerald-400 tracking-widest">7 4 2</span>
+      <span id="symOut" class="text-3xl text-cyan-300 tracking-widest">rwx r-- -w-</span>
+      <code id="chmodOut" class="text-lg text-amber-300">$ chmod 742 file.txt</code>
+    </div>
+  </div>
+  <h3 class="font-semibold mt-8 mb-3 text-slate-300">Number ⇆ Symbol reference table</h3>
+  <div id="permTable" class="overflow-x-auto rounded-xl border border-slate-700"></div>
+</section>
+
+<!-- ══════════════ TAB 4 · DATE FORMATS ══════════════ -->
+<section id="tab-dates" class="hidden">
+  <h2 class="text-xl font-bold mb-1">📅 date Format Specifiers — live!</h2>
+  <p class="text-slate-400 text-sm mb-6">Values below are calculated from <i>your computer’s clock</i>, exactly like running <code class="text-emerald-400">date +'%X'</code>.</p>
+  <div id="dateTable" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+</section>
+</main>
+
+<footer class="border-t border-slate-800 mt-10 py-6 text-center text-xs text-slate-500">
+  Built for learning · Type <code class="text-emerald-400">help</code> in the sandbox terminal anytime · Press ↑↓ for history, Ctrl+L to clear
+</footer>
+
+<a href="#top" class="fixed bottom-5 right-5 z-40 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold w-11 h-11 rounded-full shadow-lg grid place-items-center transition">↑</a>
+
+<!-- ═══════════════════ INTERNAL JAVASCRIPT ═══════════════════ -->
+<script>
+/* ══════════ 1. DATA — categories ══════════ */
+const CATS={
+ dir:{l:"Directories",ic:"📁",c:"cyan"},      file:{l:"Files",ic:"📄",c:"emerald"},
+ nav:{l:"Navigation",ic:"🧭",c:"sky"},        list:{l:"Listing (ls)",ic:"📃",c:"blue"},
+ view:{l:"View Files",ic:"👁️",c:"violet"},   search:{l:"Grep & Find",ic:"🔎",c:"amber"},
+ io:{l:"Pipes & Redirect",ic:"🔀",c:"purple"},text:{l:"Text Processing",ic:"✂️",c:"teal"},
+ move:{l:"mv / cp",ic:"🚚",c:"orange"},       disk:{l:"Disk & Storage",ic:"💾",c:"lime"},
+ proc:{l:"Processes",ic:"⚙️",c:"red"},        net:{l:"Network & Transfer",ic:"🌐",c:"pink"},
+ pkg:{l:"Packages",ic:"📦",c:"indigo"},       user:{l:"Users",ic:"👤",c:"fuchsia"},
+ perm:{l:"Permissions",ic:"🔐",c:"yellow"},   date:{l:"Date & Time",ic:"📅",c:"sky"},
+ sys:{l:"System",ic:"🖥️",c:"slate"},         misc:{l:"Utilities",ic:"🧰",c:"zinc"}};
+
+/* ══════════ 2. DATA — the 108 commands ══════════ */
+const C=[
+{n:1,c:"dir",cmd:"mkdir <dirname>",d:"Create a directory",ex:"mkdir mydir"},
+{n:2,c:"dir",cmd:"mkdir <dir> <dir> <dir>",d:"Create multiple directories at once",ex:"mkdir dir1 dir2 dir3"},
+{n:3,c:"dir",cmd:"mkdir -p <dir>/<dir>/…",d:"Nested directories inside directories (brace expansion {})",ex:'mkdir -p India/{bihar/patna/subzibagh,delhi/jama_masjid/red-Fort,gurgaon/laxmigarden/khandsroad}',note:"-p = parents; {} expands into branches"},
+{n:4,c:"dir",cmd:"rmdir <dirname>",d:"Remove a directory (must be EMPTY)",ex:"rmdir mydir"},
+{n:5,c:"dir",cmd:"rmdir <dir> <dir> <dir>",d:"Remove multiple empty directories",ex:"rmdir dir1 dir2 dir3"},
+{n:6,c:"file",cmd:"touch <filename>",d:"Create a blank file",ex:"touch file.txt"},
+{n:7,c:"file",cmd:"touch <file> <file> <file>",d:"Create multiple blank files",ex:"touch file1.txt file2.txt file3.txt"},
+{n:8,c:"file",cmd:"rm <filename>",d:"Remove a file",ex:"rm file.txt"},
+{n:9,c:"file",cmd:"rm <file> <file> <file>",d:"Remove multiple files",ex:"rm file1.txt file2.txt file3.txt"},
+{n:10,c:"file",cmd:"rm *.<ext>",d:"Remove ALL files of a given extension   (* = asterisk = “all”)",ex:"rm *.txt",note:"*.txt → every file ending in .txt"},
+{n:11,c:"file",cmd:"rm -r <dirname>",d:"Remove a directory RECURSIVELY (incl. contents)",ex:"rm -r mydir"},
+{n:12,c:"file",cmd:"rm -rf <dirname>",d:"Remove directory recursively & forcefully (no questions!)",ex:"rm -rf mydir",note:"⚠️ dangerous – skips confirmation"},
+{n:13,c:"file",cmd:"rm -i <file|*.ext>",d:"Remove with INTERACTIVE permission prompt (y/n)",ex:"rm -i file.txt"},
+{n:14,c:"list",cmd:"ls",d:"List everything at a particular path",ex:"ls"},
+{n:15,c:"list",cmd:"ls -a",d:"List ALL incl. hidden files & directories (dot-files)",ex:"ls -a"},
+{n:16,c:"list",cmd:"ls -lrt",d:"List with full details (long, reverse-mtime, time)",ex:"ls -lrt"},
+{n:17,c:"list",cmd:"ls -lrth",d:"Detailed listing + human-readable SIZES",ex:"ls -lrth",note:"h = human (K, M, G)"},
+{n:18,c:"nav",cmd:"pwd",d:"Print Working Directory — where am I?",ex:"pwd"},
+{n:19,c:"sys",cmd:"reboot",d:"Reboot the system",ex:"reboot"},
+{n:20,c:"sys",cmd:"init 0",d:"Shutdown the system",ex:"init 0"},
+{n:21,c:"sys",cmd:"init 6",d:"Restart the system",ex:"init 6"},
+{n:22,c:"nav",cmd:"cd",d:"Jump straight to HOME path",ex:"cd"},
+{n:23,c:"nav",cmd:"cd <path>",d:"Go to the given path",ex:"cd /home/user"},
+{n:24,c:"nav",cmd:"cd ..",d:"Go BACK one level (step-by-step)",ex:"cd .."},
+{n:25,c:"nav",cmd:"cd -",d:"Return to the PREVIOUS path (toggle)",ex:"cd -"},
+{n:26,c:"view",cmd:"more <filename>",d:"Open file paginated (space = next page)",ex:"more file.txt"},
+{n:27,c:"view",cmd:"cat <filename>",d:"Open / dump the file completely",ex:"cat file.txt"},
+{n:28,c:"view",cmd:"cat >filename",d:"WRITE & save file (overwrites existing content)",ex:"cat >file.txt",note:"ends with Ctrl+D"},
+{n:29,c:"view",cmd:"cat >>filename",d:"WRITE in APPEND mode (keeps old content)",ex:"cat >>file.txt"},
+{n:30,c:"view",cmd:"tac <filename>",d:"Open file completely — in REVERSE order (cat backwards!)",ex:"tac file.txt"},
+{n:31,c:"search",cmd:"grep <word> <file>",d:"Search a word inside a file",ex:"grep word file.txt"},
+{n:32,c:"search",cmd:"grep -i <word> <file>",d:"Search IGNORING case (Word == word == WORD)",ex:"grep -i word file.txt"},
+{n:33,c:"search",cmd:"grep -o <word> <file>",d:"Show ONLY the matched word, not whole lines",ex:"grep -o word file.txt",note:"o = only"},
+{n:34,c:"search",cmd:"grep ^<start>",d:"Match LINES STARTING with the word",ex:"grep ^start file.txt",note:"^ anchors to line start"},
+{n:35,c:"search",cmd:"grep <end>$",d:"Match LINES ENDING with the word",ex:"grep end$ file.txt",note:"$ anchors to line end"},
+{n:36,c:"search",cmd:"grep 'w1\\|w2\\|…\\|wn'",d:"Search MULTIPLE words (OR logic)",ex:"grep 'apple\\|banana\\|mango' file.txt"},
+{n:37,c:"search",cmd:"grep -v <word> <file>",d:"INVERT match — show everything EXCEPT that word/file/dir",ex:"grep -v word file.txt"},
+{n:38,c:"io",cmd:"<command> >> <file>",d:"REDIRECT-append output to file (adds, keeps old)",ex:"ls >> output.txt"},
+{n:39,c:"io",cmd:"<command> > <file>",d:"REDIRECT-overwrite output to file",ex:"ls > output.txt"},
+{n:40,c:"io",cmd:"<command> | tee <file>",d:"Send output to BOTH screen and file",ex:"ls | tee output.txt"},
+{n:41,c:"disk",cmd:"df -Th",d:"Disk Free — filesystem storage overview",ex:"df -Th"},
+{n:42,c:"disk",cmd:"du -sh <file|dir>",d:"Disk Usage — size of that file/directory",ex:"du -sh mydir",note:"s=summary  h=human-readable"},
+{n:43,c:"pkg",cmd:"apt list --installed",d:"List all installed packages / applications",ex:"apt list --installed"},
+{n:44,c:"misc",cmd:"bc",d:"Basic Calculator on console (via pipe)",ex:'echo "10+20" | bc'},
+{n:45,c:"misc",cmd:"xcalc",d:"Open a GUI calculator window",ex:"xcalc"},
+{n:46,c:"text",cmd:"wc -l <file>",d:"Count total Lines",ex:"wc -l file.txt"},
+{n:47,c:"text",cmd:"wc -w <file>",d:"Count total Words",ex:"wc -w file.txt"},
+{n:48,c:"text",cmd:"wc -c <file>",d:"Count total Characters (bytes)",ex:"wc -c file.txt"},
+{n:49,c:"move",cmd:"mv <old> <new>",d:"RENAME a file",ex:"mv old.txt new.txt"},
+{n:50,c:"move",cmd:"mv <file> <dest>",d:"Move file from current path → destination   (<dest>=path)",ex:"mv file.txt /home/user/"},
+{n:51,c:"move",cmd:"mv <src>/<file> .",d:"Move file → CURRENT path   (. = here)",ex:"mv /home/user/file.txt ."},
+{n:52,c:"move",cmd:"mv <src>/<file> <dest>",d:"Move file: source → destination",ex:"mv /home/user/file.txt /tmp/"},
+{n:53,c:"move",cmd:"cp <file> <dest>",d:"COPY file from current path → destination",ex:"cp file.txt /tmp/"},
+{n:54,c:"move",cmd:"cp <src>/<file> .",d:"COPY file → current path from a given source",ex:"cp /home/user/file.txt ."},
+{n:55,c:"move",cmd:"cp <src>/<file> <dest>",d:"COPY file: source → destination",ex:"cp /home/user/file.txt /tmp/"},
+{n:56,c:"net",cmd:"ifconfig",d:"Check network interface configuration",ex:"ifconfig"},
+{n:57,c:"net",cmd:"hostname -I",d:"Show the system IP address(es)",ex:"hostname -I"},
+{n:58,c:"text",cmd:"sort",d:"Sort ASCENDING (strings)",ex:"sort file.txt"},
+{n:59,c:"text",cmd:"sort -r",d:"Sort DESCENDING / reverse (strings)",ex:"sort -r file.txt"},
+{n:60,c:"text",cmd:"sort -n",d:"Sort ASCENDING by NUMBER",ex:"sort -n file.txt"},
+{n:61,c:"text",cmd:"sort -nr",d:"Sort DESCENDING by number",ex:"sort -nr file.txt"},
+{n:62,c:"text",cmd:"sort -r",d:"Reverse sort — works for BOTH numbers & strings",ex:"sort -r file.txt"},
+{n:63,c:"text",cmd:"uniq",d:"Remove ADJACENT duplicate lines (tip: pipe through sort first)",ex:"uniq file.txt"},
+{n:64,c:"text",cmd:"uniq -d",d:"Show ONLY the duplicated lines",ex:"uniq -d file.txt"},
+{n:65,c:"text",cmd:"nl <file>",d:"NuMber each line of output",ex:"nl file.txt"},
+{n:66,c:"text",cmd:"nl -b <file>",d:"Number lines (-b = body/all-lines variant)",ex:"nl -b file.txt"},
+{n:67,c:"proc",cmd:"top",d:"Live process monitor (q to quit)",ex:"top"},
+{n:68,c:"proc",cmd:"ps -eaf",d:"Snapshot of every process (e=everyone a=all f=full)",ex:"ps -eaf"},
+{n:69,c:"proc",cmd:"kill -9 <PID>",d:"FORCE-KILL a process by its ID",ex:"kill -9 1234",note:"find PID via top / ps -eaf"},
+{n:70,c:"net",cmd:"sudo service network-manager restart",d:"Restart networking WITH super-user rights",ex:"sudo service network-manager restart"},
+{n:71,c:"net",cmd:"service network-manager restart",d:"Restart networking (as current user)",ex:"service network-manager restart"},
+{n:72,c:"pkg",cmd:"sudo apt-get install <pkg>",d:"Install a package",ex:"sudo apt-get install nginx"},
+{n:73,c:"pkg",cmd:"sudo apt-get remove <pkg>",d:"Uninstall a package",ex:"sudo apt-get remove nginx"},
+{n:74,c:"view",cmd:"head -N <file>",d:"Print FIRST N lines (default 10)",ex:"head -10 file.txt"},
+{n:75,c:"view",cmd:"tail -N <file>",d:"Print LAST N lines (default 10)",ex:"tail -10 file.txt"},
+{n:76,c:"text",cmd:"sed -n '10p' <file>",d:"Print ONLY the 10th line",ex:"sed -n '10p' file.txt",note:"p=print  n=silent"},
+{n:77,c:"text",cmd:"sed -n '11,20p' <file>",d:"Print lines 11 THROUGH 20",ex:"sed -n '11,20p' file.txt"},
+{n:78,c:"text",cmd:"sed '10d' <file>",d:"DELETE line 10 from output",ex:"sed '10d' file.txt",note:"d=delete"},
+{n:79,c:"text",cmd:"sed '6,15d' <file>",d:"DELETE lines 6 through 15",ex:"sed '6,15d' file.txt"},
+{n:80,c:"text",cmd:"sed 's/old/new/' <file>",d:"REPLACE old→new — FIRST occurrence per line only",ex:"sed 's/mohan/sohan/' file.txt"},
+{n:81,c:"text",cmd:"sed 's/old/new/g' <file>",d:"REPLACE globally — EVERY occurrence on every line",ex:"sed 's/mohan/sohan/g' file.txt",note:"g=global"},
+{n:82,c:"text",cmd:'cut -d "<sep>" -f2 <file>',d:"Split each line at DELIMITER, grab field 2   (-fN = field N)",ex:'cut -d "," -f2 file.txt'},
+{n:83,c:"text",cmd:"cut -c '<SP>-<EP>' <file>",d:"Cut CHARACTERS from start-point to end-point",ex:"cut -c '1-5' file.txt"},
+{n:84,c:"misc",cmd:"gnome-open <pdf>",d:"Open a PDF file in GUI viewer",ex:"gnome-open file.pdf"},
+{n:85,c:"misc",cmd:"eog <path/pic>",d:"Open an image (Eye Of GNOME)",ex:"eog /home/user/picture.jpg"},
+{n:86,c:"search",cmd:'find . -name "*.<ext>"',d:"FIND files by name/wildcard — from current dir down",ex:'find . -name "*.txt"',note:". = start searching here"},
+{n:87,c:"net",cmd:"ssh -p 22 <user>@<IP>",d:"Secure Shell — control ANOTHER machine remotely",ex:"ssh -p 22 username@192.168.1.10"},
+{n:88,c:"net",cmd:"sftp <user>@<IP>",d:"Secure FTP — enter transfer session with remote machine",ex:"sftp username@192.168.1.10"},
+{n:89,c:"net",cmd:"sftp> get <file>",d:"GET file → local machine   (⟵ PULL)",ex:"sftp> get file.txt"},
+{n:90,c:"net",cmd:"sftp> get -r <dir>",d:"GET whole directory recursively   (⟵ PULL)",ex:"sftp> get -r mydir"},
+{n:91,c:"net",cmd:"sftp> get <file> <dest>",d:"GET file into a specific destination locally   (⟵ PULL)",ex:"sftp> get file.txt /tmp/"},
+{n:92,c:"net",cmd:"sftp <u>@<IP>:<src>/<file> <dest>",d:"One-liner pull: remote file → local destination",ex:"sftp username@192.168.1.10:/home/user/file.txt /tmp/",tag:"pull"},
+{n:93,c:"net",cmd:"sftp -r <u>@<IP>:<src>/<dir> <dest>",d:"One-liner pull: whole remote DIRECTORY",ex:"sftp -r username@192.168.1.10:/home/user/mydir /tmp/",tag:"pull"},
+{n:94,c:"net",cmd:"scp <u>@<IP>:<src>/<file> <dest>",d:"Secure Copy — pull REMOTE FILE to local machine",ex:"scp username@192.168.1.10:/home/user/file.txt /tmp/",tag:"pull"},
+{n:95,c:"net",cmd:"scp -r <u>@<IP>:<src>/<dir> <dest>",d:"Secure Copy — pull REMOTE DIRECTORY",ex:"scp -r username@192.168.1.10:/home/user/mydir /tmp/",tag:"pull"},
+{n:96,c:"net",cmd:"scp <src>/<file> <u>@<IP>:<dest>",d:"Secure Copy — PUSH local file TO another machine",ex:"scp /home/user/file.txt username@192.168.1.10:/tmp/",tag:"push"},
+{n:97,c:"net",cmd:"scp -r <src>/<dir> <u>@<IP>:<dest>",d:"Secure Copy — PUSH local directory TO another machine",ex:"scp -r /home/user/mydir username@192.168.1.10:/tmp/",tag:"push"},
+{n:98,c:"user",cmd:"sudo adduser <username>",d:"Add a NEW user",ex:"sudo adduser john"},
+{n:99,c:"user",cmd:"sudo deluser <username>",d:"Delete an existing user",ex:"sudo deluser john"},
+{n:100,c:"user",cmd:"passwd",d:"Change YOUR password",ex:"passwd"},
+{n:101,c:"perm",cmd:"chmod <NNN> <file|dir>",d:"Change permissions by number — 742 ⇒ u=7 g=4 o=2",ex:"chmod 742 file.txt",note:"7=user 4=group 2=other"},
+{n:102,c:"date",cmd:"date",d:"Print current date & time",ex:"date"},
+{n:103,c:"date",cmd:"date +'<format>'",d:"Formatted date — e.g. %d-%m-%Y → 15-12-2020",ex:"date +'%d-%m-%Y'"},
+{n:104,c:"date",cmd:'date --date "<offset>"',d:"Relative dates: tomorrow / yesterday / 2 year ago / 5 sec ago / next tue…",ex:'date --date "tomorrow"'},
+{n:105,c:"sys",cmd:"lscpu",d:"CPU information",ex:"lscpu"},
+{n:106,c:"sys",cmd:"free -h",d:"RAM / memory usage, human-readable",ex:"free -h"},
+{n:107,c:"sys",cmd:"uname -a",d:"Full OS & kernel information",ex:"uname -a"},
+{n:108,c:"text",cmd:"paste <f1> <f2>",d:"MERGE multiple files line-by-line side by side",ex:"paste file1 file2"}];
+
+/* ══════════ 3. DATE SPECIFIERS ══════════ */
+const DFMT=[
+ ["%D","date as mm/dd/yy"], ["%d","day of month (01-31)"], ["%a","abbreviated weekday (Sun-Sat)"],
+ ["%A","full weekday (Sunday-Saturday)"], ["%h","abbreviated month (Jan-Dec)"], ["%b","abbreviated month (same as %h)"],
+ ["%B","full month name (January-December)"], ["%m","month of year (01-12)"], ["%y","last two digits of year"],
+ ["%Y","four-digit year"], ["%T","time 24-hour HH:MM:SS"], ["%H","hour (00-23)"], ["%M","minute (00-59)"], ["%S","second (00-59)"]];
+
+/* ══════════ 4. PERMISSION TABLE ══════════ */
+const PTAB=[[0,"No permission","---"],[1,"Execute","--x"],[2,"Write","-w-"],[3,"Execute + Write","-wx"],
+ [4,"Read","r--"],[5,"Read + Execute","r-x"],[6,"Read + Write","rw-"],[7,"Read + Write + Execute","rwx"]];
+</script>
+
+<!-- Big script continues: UI rendering + terminal engine -->
+<script>
+/* ══════════ helpers ══════════ */
+const $=id=>document.getElementById(id);
+const badge=k=>CATS[k]?["bg-"+CATS[k].c+"-500/10","text-"+CATS[k].c+"-300","ring-1","ring-"+CATS[k].c+"-500/30"]:[];
+
+/* ══════════ TAB SWITCHING ══════════ */
+document.querySelectorAll(".tab-btn").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll(".tab-btn").forEach(x=>x.classList.remove("tab-active"));
+ b.classList.add("tab-active");
+ ["cmds","term","perm","dates"].forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==b.dataset.tab));
+ if(b.dataset.tab==="term") $("termIn").focus();
+}));
+
+/* ══════════ COMMAND CARDS ══════════ */
+let catFilter="all";
+function buildChips(){
+ const counts={}; C.forEach(x=>counts[x.c]=(counts[x.c]||0)+1);
+ const order=["dir","file","nav","list","view","search","io","text","move","disk","proc","net","pkg","user","perm","date","sys","misc"];
+ let h=`<button data-cat="all" class="chip shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition ${catFilter==="all"?"bg-white text-slate-900":"bg-slate-800 text-slate-300 hover:bg-slate-700"}">🌟 All (${C.length})</button>`;
+ order.filter(k=>counts[k]).forEach(k=>{
+  const [bg,tx]=badge(k);
+  h+=`<button data-cat="${k}" class="chip shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition ${catFilter===k?"ring-2 "+bg+" "+tx:"bg-slate-800 text-slate-300 hover:bg-slate-700"}">${CATS[k].ic} ${CATS[k].l} (${counts[k]})</button>`;});
+ $("cats").innerHTML=h;
+ $("cats").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{catFilter=b.dataset.cat;buildChips();render();});
+}
+function render(){
+ const q=$("search").value.toLowerCase();
+ const list=C.filter(x=>{
+  const okCat=catFilter==="all"||x.c===catFilter;
+  const hay=(x.cmd+" "+x.d+" "+x.ex+" "+(x.note||""||"")+" "+CATS[x.c].l).toLowerCase();
+  return okCat&&hay.includes(q);
+ });
+ $("count").textContent=`${list.length} / ${C.length}`;
+ $("grid").innerHTML=list.map((x,i)=>{
+  const [bg,tx]=badge(x.c);
+  return `<article class="fade-up card rounded-xl bg-slate-900 border border-slate-700 hover:border-slate-500 transition p-4 flex flex-col gap-2" style="animation-delay:${Math.min(i,14)*25}ms">
+   <div class="flex items-center gap-2 flex-wrap">
+    <span class="${bg} ${tx} text-[11px] px-2 py-0.5 rounded-full font-medium">#${x.n}</span>
+    <span class="${bg} ${tx} text-[11px] px-2 py-0.5 rounded-full">${CATS[x.c].ic} ${CATS[x.c].l}</span>
+    ${x.tag?`<span class="bg-rose-500/10 text-rose-300 text-[11px] px-2 py-0.5 rounded-full ml-auto">⟶ ${x.tag}</span>`:""}
+    <button data-copy="${encodeURIComponent(x.ex)}" class="ml-auto ${x.tag?"":"mt-auto"} copy-btn text-xs px-2 py-1 rounded bg-slate-800 hover:bg-cyan-600 hover:text-white transition" title="copy example">⧉ copy</button>
+   </div>
+   <code class="font-mono text-[15px] text-emerald-300 break-all">${x.cmd}</code>
+   <p class="text-sm text-slate-300 flex-grow">${x.d}</p>
+   ${x.note?`<p class="text-[11px] text-amber-300/90 italic">${x.note}</p>`:""}
+   <pre data-run="${encodeURIComponent(x.ex.startsWith("sftp>")?x.ex.slice(6):x.ex)}" title="click → send to sandbox"
+     class="cursor-pointer mt-auto bg-black/60 border border-slate-700/60 rounded-lg px-3 py-2 text-[13px] font-mono text-slate-200 hover:border-cyan-500/60 whitespace-pre-wrap break-all"><span class="text-cyan-500 select-none">$&nbsp;</span>${x.ex}</pre>
+  </article>`}).join("");
+}
+ $("search").addEventListener("input",render);
+
+document.addEventListener("click",e=>{
+ const cb=e.target.closest("[data-copy]");
+ if(cb){navigator.clipboard?.writeText(decodeURIComponent(cb.dataset.copy));
+  cb.textContent="✔ copied";cb.classList.add("bg-emerald-600","text-white");
+  setTimeout(()=>{cb.textContent="⧉ copy";cb.classList.remove("bg-emerald-600","text-white")},1200);}
+ const rb=e.target.closest("[data-run]");
+ if(rb){const v=decodeURIComponent(rb.dataset.run).replace(/^sftp>\s*/,"");
+  document.querySelector('[data-tab="term"]').click();$("termIn").value=v;$("termIn").focus();}
+});
+
+/* ══════════ PERMISSION CALCULATOR ══════════ */
+const perm={u:7,g:4,o:2};
+function symTri(d){return ((d&4)?"r":"-")+((d&2)?"w":"-")+((d&1)?"x":"-");}
+function drawPerm(){
+ ["u","g","o"].forEach(g=>{
+  const box=document.querySelector(`[data-grp="${g}"]`);
+  box.innerHTML=[[4,"📖 Read"],[2,"✏️ Write"],[1,"⚡ Execute"]].map(([bit,label])=>
+   `<label class="flex items-center gap-2 cursor-pointer text-sm"><input type="checkbox" data-bit="${bit}" ${(perm[g]&bit)?"checked":""} class="accent-cyan-500 w-4 h-4"/><span class="${(perm[g]&bit)?"text-slate-100":"text-slate-500"}">${label}<span class="text-slate-500 text-xs"> (+${bit})</span></span></label>`).join("");
+  box.querySelectorAll("input").forEach(i=>i.onchange=()=>{perm[g]^=+i.dataset.bit;drawPerm();});
+ });
+ const oct=[perm.u,perm.g,perm.o];
+ $("octalOut").textContent=oct.join(" ");
+ $("symOut").textContent=oct.map(symTri).join(" ");
+ $("chmodOut").textContent=`$ chmod ${oct.join("")} file.txt`;
+}
+ $("permTable").innerHTML=`<table class="w-full text-sm"><thead class="bg-slate-800 text-slate-300"><tr><th class="px-4 py-2 text-left">Number</th><th class="px-4 py-2 text-left">Permission Type</th><th class="px-4 py-2 text-left">Symbol</th></tr></thead><tbody>${
+ PTAB.map(([n,t,s],i)=>`<tr class="${i%2?"bg-slate-900":"bg-slate-800/40"}"><td class="px-4 py-1.5 font-mono font-bold text-emerald-400">${n}</td><td class="px-4 py-1.5">${t}</td><td class="px-4 py-1.5 font-mono text-cyan-300">${s==="—"?'<span class="text-slate-500">—</span>':s}</td></tr>`).join("")}</tbody></table>`;
+drawPerm();
+
+/* ══════════ DATE TABLE ══════════ */
+function fillDates(){
+ const now=new Date(),P=n=>String(n).padStart(2,"0"),mon=m=>now.toLocaleDateString("en-GB",{month:m});
+ const days=d=>now.toLocaleDateString("en-GB",{weekday:d});
+ const V={"%D":`${P(now.getMonth()+1)}/${P(now.getDate())}/${String(now.getFullYear()).slice(-2)}`,"%d":P(now.getDate()),
+  "%a":days("short").replace(".",""),"%A":days("long"),"%h":mon("short"),"%b":mon("short"),"%B":mon("long"),
+  "%m":P(now.getMonth()+1),"%y":String(now.getFullYear()).slice(-2),"%Y":now.getFullYear(),
+  "%T":[now.getHours(),now.getMinutes(),now.getSeconds()].map(P).join(":"),"%H":P(now.getHours()),"%M":P(now.getMinutes()),"%S":P(now.getSeconds())};
+ $("dateTable").innerHTML=DFMT.map(([k,desc])=>
+  `<div class="bg-slate-900 border border-slate-700 rounded-xl p-4 fade-up"><code class="text-cyan-300 font-mono">${k}</code><p class="text-xs text-slate-400 mt-1">${desc}</p><div class="mt-2 flex items-center justify-between gap-2 text-sm"><span class="text-slate-500 font-mono text-xs">date +'<b class="text-sky-300">${k}</b>'</span><span class="text-emerald-400 font-mono font-bold">${V[k]}</span></div></div>`).join("");
+}
+
+/* ════════════════════════════════════════════════════════════
+   TERMINAL SANDBOX ENGINE
+   ════════════════════════════════════════════════════════════ */
+/* ---- virtual file-system ---- */
+const F=(content,perm)=>({type:"file",content,perm:perm||"-rw-r--r--"});
+const D=(perm)=>({type:"dir",children:{},perm:perm||"drwxrwxr-x"});
+const fs=D("drwxr-xr-x");                              // /
+fs.children.home=D("drwxr-xr-x"); fs.children.tmp=D(); fs.children.var=D();
+fs.children.var.children.log=D(); 
+const homeUser=fs.children.home.children.user=D();
+fs.children.home.children.guest=D();
+function seed(name,content,hidden){homeUser.children[name]=F(content);if(hidden)homeUser.children[name].perm="-rw-------";}
+seed("file.txt","hello world\nthis is file.txt\nlearning linux is fun\nthe END\n");
+seed("file1.txt","alpha\nbravo\n"); seed("file2.txt","charlie\n"); seed("file3.txt","delta\n");
+seed("fruits.txt","apple\nbanana\nmango\nbanana\nkiwi\nmango\nmango\ngrape\n");
+seed("numbers.txt","40\n2\n10\n2\n9\n40\n40\n100\n7\n");
+seed("data.csv","name,city\nmohan,patna\nsohan,delhi\nrita,gurgaon\n");
+seed("story.txt","","will use later"); delete homeUser.children[""]; 
+seed("notes.md","# TODO\npractice grep\npractice sed\nparty on friday\nEND");
+seed("output.txt","");
+seed("picture.jpg","\u00FF\u00D8(fake jpeg)");
+homeUser.children[".hidden_secret"]=F("shhh… you found me");
+homeUser.children[".config"]=D();
+homeUser.children.projects=D(); homeUser.children.projects.children.src=D();
+homeUser.children.projects.children.src.children["app.py"]=F("print('hi')");
+homeUser.children.logs=D(); ["app.log","err.log","sys.log"].forEach(f=>homeUser.children.logs.children[f]=F("2024-01-01 INFO x"));
+
+let cwd=["home","user"],prev=null;
+
+/* ---- helpers ---- */
+const getChild=(node,k)=>node&&node.type==="dir"?node.children[k]:undefined;
+function resolve(p){
+ if(!p)return{arr:[...cwd]};
+ if(p==="~"||p==="" )return{arr:["home","user"]};
+ if(p==="~"+"/")return{arr:["home","user"]};
+ let base=p.startsWith("/")?[]:p.startsWith("~")?(p=p.slice(1),["home","user"]):[...cwd];
+ if(p===".")return{arr:base};
+ for(const s of p.split("/")){
+  if(!s)continue;
+  if(s==="~"){base=["home","user"];continue;}
+  if(s===".")continue;
+  if(s===".."){base.pop();continue;}
+  base.push(s);}
+ return{arr:base};
+}
+const nodeAt=a=>a.reduce((n,k)=>getChild(n,k),fs)||null;
+function mkPath(a){let n=fs;for(const k of a){if(!n.children[k])return null;n=n.children[k];}return n;}
+function createPath(baseArr,final){                     // mkdir chain
+ let n=fs;
+ for(const k of baseArr.concat(final)){
+  if(!(k in n.children))n.children[k]=D();
+  n=n.children[k];
+  if(n.type!=="dir")return null;}
+ return n;
+}
+function dispPath(){const s="/"+cwd.join("/");return s.replace(/^\/home\/user/,"~")}
+const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const sizeOf=n=>n.type==="dir"?Object.values(n.children).reduce((s,c)=>s+sizeOf(c),4096):(n.content||"").length;
+function hsize(b){if(b<1024)return b+"B";if(b<1048576)return (b/1024).toFixed(1)+"K";return (b/1048576).toFixed(1)+"M";}
+const fakeTime=new Date(Date.now()-Math.random()*7*864e5).toLocaleDateString("en-GB",{day:"2-digit",month:"short"})+" "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+
+/* ---- tokenizer (quote aware) ---- */
+function tokenize(s){const T=[];let buf="",q=false,i=0;
+ while(i<s.length){const c=s[i];
+  if(c==='"'||c==="'"){if(buf!==""&&!q){T.push({v:buf,q:false});buf="";}q=!q;i++;continue;}
+  if(/\s/.test(c)&&!q){if(buf){T.push({v:buf,q});buf="";}}else buf+=c;i++;}
+ if(buf)T.push({v:buf,q});return T;}
+
+function splitPipes(line){const out=[];let cur="",q=false;
+ for(const ch of line){if(ch==='"'||ch==="'")q=!q;if(ch==="|"&&!q){out.push(cur);cur="";}else cur+=ch;}
+ out.push(cur);return out.filter(s=>s.trim());}
+
+function expandBraces(s,depth=0){                        // a/{x,y}/z → branches
+ if(depth>15||!s.includes("{"))return[s];
+ const m=s.match(/\{([^{}]+)\}/);if(!m)return[s];
+ const pre=s.slice(0,m.index),post=s.slice(m.index+m[0].length);
+ return m[1].split(",").flatMap(part=>expandBraces(pre+part+post,depth+1));}
+
+function globRe(pat){                                    // simple *.ext / ? wildcards
+ const re=pat.replace(/[.+^${}()[\]\\]/g,"\\$&").replace(/\*/g,"[^/]*").replace(/\?/g,".");
+ return new RegExp("^"+re+"$");}
+
+/* ---- terminal I/O ---- */
+const OUT=$("termOut"),IN=$("termIn");
+function line(html){OUT.insertAdjacentHTML("beforeend",html+"</div>");OUT.scrollTop=OUT.scrollHeight;}
+const txt=(t,cls="text-slate-200")=>line(`<div class="${cls}">${esc(t)}</div>`);
+const errm=t=>txt(t,"text-red-400");
+const okm=t=>txt(t,"text-emerald-400");
+function promptSpan(){const [u,h,p]=["student","linuxbox",dispPath()];
+ $("prompt").innerHTML=`<span class="text-emerald-400">${u}@${h}</span><span class="text-slate-500">:</span><span class="text-sky-400">${esc(p)}</span><span class="text-emerald-400">$&nbsp;</span>`;}
+function echoCmd(raw){line(`<div><span class="text-emerald-400">student@linuxbox</span><span class="text-slate-500">:</span><span class="text-sky-400">${esc(dispPath())}</span><span class="text-emerald-400">$ </span><span class="text-slate-100">${esc(raw)}</span></div>`);}
+
+/* ---- modes ---- */
+let mode="shell",writeTarget=null,writeAppend=false;
+let confirmQ=null,confirmAction=null,confirmed=0;
+let hist=[],hIdx=-1,procs=[];
+
+function bootBanner(){
+ line(`<pre class="text-cyan-400 text-[11px] leading-tight">  ┌───────────────────────────────────────────────┐
+  │   🐧  LINUX SANDBOX  · type <span class="text-amber-300">help</span> to begin  │
+  └───────────────────────────────────────────────┘</pre>`);
+ line(`<div class="text-slate-500 mb-2">Tip: click any <span class="text-cyan-400 font-mono">$</span> example in the Commands tab to shoot it straight in here.</div>`);
+ promptSpan();}
+
+ $("termForm").onsubmit=e=>{e.preventDefault();submit(IN.value);IN.value="";};
+OUT.parentElement.addEventListener("click",()=>IN.focus());
+IN.addEventListener("keydown",e=>{
+ if(mode==="shell"){
+  if(e.key==="ArrowUp"){if(hIdx<hist.length-1){hIdx++;IN.value=hist[hist.length-1-hIdx];}e.preventDefault();}
+  if(e.key==="ArrowDown"){hIdx=Math.max(-1,hIdx-1);IN.value=hIdx<0?"":hist[hist.length-1-hIdx];e.preventDefault();}
+  if(e.key==="l"&&e.ctrlKey){OUT.innerHTML="";e.preventDefault();echo("");promptSpan();function echo(x){return x}}}
+});
+function submit(raw){
+ echoCmd(raw);
+ if(mode==="write")return handleWrite(raw);
+ if(confirmQ)return handleConfirm(raw.trim());
+ const t=raw.trim();if(!t)return promptSpan();
+ hist.push(t);hIdx=-1;
+ try{execLine(t);}catch(err){errm("error: "+err.message);}
+ promptSpan();
+}
+
+/* ---------- core executor (pipes + redirects) ---------- */
+function execLine(raw){
+ let segs=splitPipes(raw);
+ // detect trailing redirect on last segment (unquoted > / >>)
+ let redirect=null,lastTk=tokenize(segs[segs.length-1]);
+ for(let i=0;i<lastTk.length;i++){
+  if(!lastTk[i].q&&(lastTk[i].v===">"||lastTk[i].v===">>")){
+   if(lastTk[i+1]){redirect={op:lastTk[i].v,file:lastTk[i+1].v};lastTk.splice(i,2);break;}}}
+ segs[segs.length-1]=lastTk.map(t=>t.q&&t.v.includes(" ")?'"'+t.v+'"':t.v).join(" ");
+ let stdin=null,out=[];
+ for(const sg of segs){
+  const res=runSegment(sg.trim(),stdin);
+  if(res.stop){out=res.out;return printResult(out,null);}
+  out=res.out;stdin=out;}
+ printResult(out,redirect);
+}
+function printResult(out,rd){
+ if(!rd)return out.forEach(l=>txt(l));
+ const p=resolve(rd.file),par=nodeAt(p.arr.slice(0,-1)),nm=p.arr[p.arr.length-1];
+ if(!par||par.type!=="dir")return errm(`bash: ${rd.file}: No such file or directory`);
+ const body=out.join("\n")+(out.length?"\n":"");
+ par.children[nm]=(rd.op===">>"&&par.children[nm])?F(par.children[nm].content+body):F(body);
+ okm(`↳ wrote ${out.length} line(s) → ${dispPath()==="~"&&p.arr.length===3&&p.arr[0]==="home"?"~/"+nm:p.arr.join("/")}`);
+}
+
+/* ---------- single command dispatcher ---------- */
+function runSegment(lineTxt,stdin){
+ const tk=lineTxt.length?tokenize(lineTxt):[];
+ if(!tk.length)return{out:[]};
+ let flags=[],named={},args=[];                       // flag & arg separation
+ for(let i=1;i<tk.length;i++){const v=tk[i].v;
+  if(!tk[i].q&&v.startsWith("--"))named[v.slice(2)]=true;
+  else if(!tk[i].q&&/^-\d+$/.test(v)){args.push({num:+v.slice(1)});}    // head -10 style
+  else if(!tk[i].q&&v.startsWith("-")&&v!=="-")flags.push(...v.slice(1));
+  else if(["d","f","c"].includes(v)&&i+1<tk.length){named[v]=tk[++i].v;} // valued opts
+  else args.push({val:v,num:null});}
+ const has=f=>flags.includes(f);
+ const cmd=tk[0].v,cl=cmd.toLowerCase();
+ const O=a=>a.map(x=>x.val).filter(Boolean),N=a=>a.find(x=>x.num)?.num;
+ const readFile=name=>{
+  const p=resolve(name),nd=nodeAt(p.arr);
+  if(!nd)return errm(`${cl}: ${name}: No such file or directory`),null;
+  if(nd.type==="dir")return errm(`${cl}: ${name}: Is a directory`),null;
+  return nd.content;};
+ const writeFileCont=(name,body,append)=>{
+  const p=resolve(name),par=nodeAt(p.arr.slice(0,-1)),nm=p.arr[p.arr.length-1];
+  if(!par||par.type!=="dir")return errm(`${cl}: cannot write '${name}'`);
+  par.children[nm]=(append&&par.children[nm])?F(par.children[nm].content+body):F(body);};
+
+ switch(cl){
+ /* --- basics --- */
+ case "help":{
+  const H=[["📁 mkdir/rmdir/touch/rm","create & destroy (supports -p, *.txt globs)"],["🧭 cd / pwd","navigate (cd, cd .., cd -, cd /tmp…)"],
+  ["📃 ls / ls -a / ls -l…","list (includes -lrth)"],["👁️ cat · tac · head · tail · nl","view files (cat > … ends with EOF)"],
+  ["🔎 grep [opts] pat file","search (-i -v -o ^x y$ 'a\\|b')"],["✂️ wc · sort · uniq · sed · cut · paste","text processing"],
+  ["🚚 mv · cp","rename / move / copy"],["🔀 pipes","echo \"1+2\" | bc · ls | tee f · ls >> out.txt"],
+  ["🔐 chmod NNN file","change permissions, ls -l shows them"],["🧰 date · echo · bc · clear · history · whoami","utils"],
+  ["⚙️ ps -eaf · top · kill -9 PID","process tools (stateful!)"],["💾 df -Th · du -sh","disk"],["🖥️ free -h · lscpu · uname -a","hardware"],
+  ["📦 apt-get install/remove nginx","packages"],["🌍 ifconfig · hostname · ssh/sftp/scp","network (simulated)"]];
+  return{out:["Available sandbox commands:",...H.map(h=>"  "+h[0].padEnd(42)+h[1]),"","↑↓ history · Ctrl+L clear · rm -i asks y/n"]};}
+ case "clear":OUT.innerHTML="";return{out:[],stop:true};
+ case "pwd":return{out:["/"+cwd.join("/")]};
+ case "whoami":return{out:["student"]};
+ case "hostname":return{out:named.I?"192.168.1.10":"linuxbox"};
+ case "history":return{out:hist.map((h,i)=>`${String(i+1).padStart(3)}  ${h}`)};
+ case "echo":
+  if(args.length===0)return{out:[""]};
+  return{out:[O(args).join(" ").replace(/^"|"$/g,"")]};
+ case "date":{
+  const d=new Date();
+  if(O(args)[0]==="--date")return{out:new Date(Date.now()+864e5).toString()};
+  const fArg=args.find(a=>a.val&&a.val.startsWith("+"));
+  if(fArg){const f=fArg.val.slice(1),P=n=>String(n).padStart(2,"0"),
+   M={"D":`${P(d.getMonth()+1)}/${P(d.getDate())}/${String(d.getFullYear()).slice(-2)}`,"d":P(d.getDate()),"a":d.toLocaleDateString("en",{weekday:"short"}),
+   "A":d.toLocaleDateString("en",{weekday:"long"}),"h":d.toLocaleDateString("en",{month:"short"}),"b":d.toLocaleDateString("en",{month:"short"}),
+   "B":d.toLocaleDateString("en",{month:"long"}),"m":P(d.getMonth()+1),"y":String(d.getFullYear()).slice(-2),"Y":d.getFullYear(),
+   "T":`${P(d.getHours())}:${P(d.getMinutes())}:${P(d.getSeconds())}`,"H":P(d.getHours()),"M":P(d.getMinutes()),"S":P(d.getSeconds())};
+   return{out:[f.replace(/%([A-Za-z])/g,(_,k)=>M[k]??"%"+k)]};}
+  return{out:[d.toString()]};}
+
+ /* --- navigation --- */
+ case "cd":{
+  const t=O(args);
+  if(t[0]==="-"){if(!prev)return errm("cd: OLDPWD not set");[cwd,prev]=[prev,cwd];return{out:["/"+cwd.join("/")]};}
+  const p=resolve(t[0]||(t.length?"~":""));
+  if(t.length===0)p.arr=["home","user"];
+  const nd=nodeAt(p.arr);
+  if(!nd)return errm(`cd: ${t[0]}: No such file or directory`);
+  if(nd.type!=="dir")return errm(`cd: ${t[0]}: Not a directory`);
+  prev=[...cwd];cwd=p.arr;return{out:[]};}
+
+ /* --- listing --- */
+ case "ls":{
+  const tgt=O(args)[0],p=resolve(tgt||"."),nd=nodeAt(p.arr);
+  if(!nd)return errm(`ls: cannot access '${tgt}': No such file or directory`);
+  if(nd.type==="file")return{out:[tgt||p.arr.at(-1)]};
+  let kids=Object.keys(nd.children).sort();
+  const showHidden=has("a");
+  let rows=[];
+  for(const k of(showHidden?[ ".",".." ].concat(kids).sort():kids)){
+   const child=k==="."?nd:k===".."?nodeAt(p.arr.slice(0,-1)):nd.children[k];
+   if(k!=="."&&k!==".."&&k.startsWith(".")&&!showHidden)continue;
+   if(has("l")){
+    const sz=sizeOf(child),human=has("h")?hsize(sz):sz;
+    rows.push(`${child.perm.padEnd(11)} 1 student student ${String(human).padStart(6)} ${fakeTime} ${k}`);
+   }else rows.push(k+(child.type==="dir"?"/":""));}
+  return{out:rows.length?rows:["(empty) — create something with mkdir / touch"]};}
+
+ /* --- make/remove dirs --- */
+ case "mkdir":{
+  if(has("p"))named.p=true;
+  const tgts=O(args);
+  if(!tgts.length)return errm("mkdir: missing operand");
+  for(const raw of tgts)for(const t of expandBraces(raw)){
+   const p=resolve(t),parts=p.arr;
+   if(parts.length===0){errm("mkdir: '/' exists");continue;}
+   if(nodeAt(parts)){errm(`mkdir: cannot create directory ‘${t}’: File exists`);continue;}
+   if(named.p){createPath([],parts);}
+   else{
+    const par=nodeAt(parts.slice(0,-1));
+    if(!par||par.type!=="dir")return errm(`mkdir: cannot create directory ‘${t}’: No such file or directory`);
+    par.children[parts.at(-1)]=D();}}
+  return{out:[]};}
+ case "rmdir":{
+  const tgts=O(args);let out=[];
+  for(const t of tgts){const p=resolve(t),nd=nodeAt(p.arr);
+   if(!nd)errm(`rmdir: failed to remove '${t}': No such file or directory`);
+   else if(nd.type!=="dir")errm(`rmdir: failed to remove '${t}': Not a directory`);
+   else if(Object.keys(nd.children).length)errm(`rmdir: failed to remove '${t}': Directory not empty  💡 try: rm -r`);
+   else{nodeAt(p.arr.slice(0,-1)).children.delete?delete nd:p;} 
+   }
+  // fix delete above properly
+  for(const t of tgts){const p=resolve(t);
+   if(nodeAt(p.arr)){nodeAt(p.arr.slice(0,-1)); }
+  }
+  // straightforward removal pass
+  for(const t of tgts){const p=resolve(t),par=nodeAt(p.arr.slice(0,-1)),nm=p.arr.at(-1);
+   if(par&&par.children[nm]){const nd=par.children[nm];
+    if(nd.type==="dir"&&!Object.keys(nd.children).length)delete par.children[nm];}}
+  return{out:[]};}
+
+ /* --- files --- */
+ case "touch":{
+  const tgts=O(args);if(!tgts.length)return errm("touch: missing file operand");
+  for(const t of tgts)for(const x of expandBraces(t)){const p=resolve(x);
+   if(!nodeAt(p.arr)){const par=nodeAt(p.arr.slice(0,-1));
+    if(par&&par.type==="dir")par.children[p.arr.at(-1)]=F("");else errm(`touch: cannot touch '${x}': No such file or directory`);}}
+  return{out:[]};}
+ case "rm":return rmCmd(O(args),has,stdin);
+ case "cat":{
+  if(tk[1]&&!tk[1].q&&(tk[1].v===">"||tk[1].v===">>")){
+   const nm=tk[2]?.v;if(!nm)return errm("cat: need filename after >");
+   mode="write";writeTarget=nm;writeAppend=tk[1].v===">>";
+   txt(writeAppend?"-- appending… type text; finish with a line containing only EOF --":"-- insertion mode — type text; finish with a line containing only EOF --","text-yellow-500");
+   return{out:[],stop:true};}
+  const tgts=O(args);let out=[];
+  if(stdin){out=stdin.slice();}
+  for(const t of tgts){const c=readFile(t);if(c===null)continue;out.push(...c.split("\n"));}
+  if(out.length>60)return{out:out.slice(0,25),stop:false}&&(out=ioDemo(out));
+  return{out};}
+ case "tac":{const c=readFile(O(args)[0]);return{out:c?c.split("\n").reverse():[]};}
+ case "head":case "tail":case "nl":
+  return textTools(cl,args,N,has,named,stdin,readFile,O);
+
+ /* --- mv / cp --- */
+ case "mv":case "cp":return mvcp(cl,O(args),has,stdin);
+
+ /* --- search --- */
+ case "grep":{
+  const opts=has;let inv=opts("v"),icase=opts("i"),only=opts("o");
+  const pat=O(args)[0];let out=[];
+  const src=stdin?stdin:(()=>{const c=readFile(O(args)[1]);return c?c.split("\n"):null;})();
+  if(src===null)return{out:[]};
+  let rx;try{rx=new RegExp(pat,icase?"i":"")}catch(e){return errm("grep: bad pattern"),{out:[]}};
+  const hits=src.filter(l=>rx.test(l));
+  out=inv?src.filter(l=>!rx.test(l)):hits.map(l=>only?(l.match(new RegExp(rx.source,icase?"gi":"g"))||[]).join("\n"):l);
+  if(only&&!inv)out=out.flatMap(x=>x.split("\n")).filter(Boolean);
+  return{out};}
+ case "find":{
+  // find . -name "*.txt"
+  const ai=args.findIndex(a=>a.val==="-name");
+  const startP=O(args)[0]??".";const pat=args[ai+1]?.val??"*";
+  const st=resolve(startP),rootN=nodeAt(st.arr);
+  if(!rootN)return errm("find: no such path"),{out:[]};
+  const re=globRe(pat.replace(/^"|"$/g,"")),hits=[];
+  (function walk(n,path){for(const k of Object.keys(n.children)){
+    const full=path+"/"+k,re2=globRe(pat.includes("/")?pat.replace("**",".*"):pat.split("/").pop());
+    if(re2.test(full)||re2.test(k))hits.push(full);
+    if(n.children[k].type==="dir")walk(n.children[k],full);}})(rootN,".");
+  return{out:hits.length?hits:["(no matches)"]};}
+
+ /* --- processes --- */
+ case "ps":case "top":
+  if(procs.length===0){const ps=[["root",1,"0","09:00","/sbin/init"],["root",456,1,"09:01","/usr/sbin/sshd"],
+   ["student",1024,456,"09:05","-bash"],["www-data",1420,1,"09:10","nginx: worker"],
+   ["student",1502,1024,"09:20","python3 notes_server.py"],["mysql",1601,1,"09:22","mysqld"],
+   ["student",1734,1024,"09:30","vim file.txt"],["postgres",1811,1,"09:31","postgres -D data"]];
+   procs=ps.map(p=>({uid:p[0],pid:p[1],ppid:p[2],st:Ptime(p[3]),cmd:p[4]}));}
+  return cl==="ps"?{out:["UID    PID  PPID  STIME CMD",
+   ...procs.map(p=>p.uid.padEnd(6)+String(p.pid).padStart(5)+" "+p.ppid.padStart(5)+"  "+p.st.padEnd(5)+" "+p.cmd)],
+  }:
+  {out:["top - up 3 days, load avg: 0.20 0.18 0.12",
+  "Tasks: "+procs.length+" total","%CPU  MEM   PID    COMMAND","12.1  3.4%  "+"----.---------",
+  ...procs.slice(0,6).map((p,i)=>(15+i*3)%50+".0  2."+i+"%  "+String(p.pid).padStart(5)+"  "+p.cmd)]};
+ case "kill":{
+  const pid=N(args)||parseInt(O(args)[0]);if(!pid)return errm("kill: usage: kill -9 <PID>"),{out:[]};
+  const i=procs.findIndex(p=>p.pid===pid);
+  if(i<0)return errm(`kill: (${pid}) - No such process`),{out:[]};
+  const dead=procs.splice(i,1)[0];okm(`☠️ terminated PID ${dead.pid} (${dead.cmd})`);return{out:[]};}
+
+ /* --- disks / hw --- */
+ case "df":return{out:["Filesystem  Type  Size  Used Avail Use% Mounted on",
+  "/dev/sda1   ext4   40G   12G   26G  32% /","tmpfs      tmpfs  3.9G  512M  3.4G  13% /dev/shm","/dev/sdb1   ext4  100G   55G   45G  55% /data"]};
+ case "du":{const t=O(args)[0]??"." ;const p=resolve(t),nd=nodeAt(p.arr);
+  if(!nd)return errm(`du: cannot access '${t}'`),{out:[]};
+  return{out:[hsize(sizeOf(nd))+"\t"+(t.startsWith("/")?t:"./"+t)]};}
+ case "free":return{out:["               total   used   free  shared  buff/cache  available","Mem:            7.7Gi  2.1Gi  3.9Gi   210Mi       1.6Gi      5.2Gi","Swap:           2.0Gi     0B  2.0Gi"]};
+ case "lscpu":return{out:["Architecture: x86_64 · CPU(s): 8 · Model: Virtual CPU @2.4GHz · Thread/core: 2 · MHz: 2400"]};
+ case "uname":return{out:[named.a?"Linux linuxbox 5.15.0-91-generic #102-Ubuntu SMP x86_64 GNU/Linux":"Linux"]};
+
+ /* --- packages / services / network sims --- */
+ case "apt":case "apt-get":{
+  const verb=(O(args)[0]||"").toLowerCase(),pkg=O(args)[1]||"<pkg>";
+  if(cl==="apt"&&verb==="list")return{out:["Listing… Done","nginx/stable,now 1.24.0-1 amd64 [installed]","curl/stable 8.5.0 amd64","git/stable,now 2.43.0 amd64 [installed,automatic]","docker.io/stable 26.1.3 amd64"]};
+  if(["install","remove"].includes(verb)){
+   const doing=verb==="install"?"Setting up":"Removing";
+   return{out:[`Reading package lists… Done`,`Building dependency tree… Done`,doing+" "+pkg+" … ✔",verb==="install"?pkg+" installed successfully 🎉":pkg+" removed 🗑️"]};}
+  return{out:["usage: apt list --installed | apt-get install|remove <pkg>"]};}
+ case "sudo":{
+  const sub=tk.slice(1).map(t=>t.v).join(" ");
+  if(!sub)return errm("sudo: what should I run?");
+  return runSegment(sub.startsWith("-")?sub:sub,stdin);}
+ case "service":{
+  const t=O(args).join(" ");
+  if(t.includes("restart"))return{out:["[ ok ] Restarting network-manager (via systemctl) ✔"]};
+  return{out:["usage: service network-manager restart"]};}
+ case "ssh":case "sftp":case "scp":
+  if(tk.some(t=>t.v.includes("@"))){
+   const who=tk.find(t=>t.v.includes("@")).v;
+   return{out:[`${cl}: connecting to ${who.split("@")[1]} … ✔ handshake complete`,
+   `🔐 auth accepted for '${who.split("@")[0]}'`,
+   `(simulation — remote ${cl==="scp"?"transfer initiated":"session opened, sharing the SAME virtual filesystem"} ✓)`]};}
+  return errm(cl+": usage e.g. "+cl+" user@192.168.1.10");
+
+ case "adduser":case "deluser":case "passwd":
+  return{out:cl==="adduser"?[`Adding user '${O(args)[0]||"newuser"}' … Adding new group ✔ Creating home ✔ Done 🎉`]:
+   cl==="deluser"?[`Removing user '${O(args)[0]||"user"}' … Done`]:["Changing password for student","New password: ********","passwd: password updated successfully 🔑"]};
+
+ case "chmod":{
+  const nums=O(args)[0],t=O(args)[1];
+  if(!/^\d{3}$/.test(nums||""))return errm("chmod: invalid mode — use 3 digits, e.g. chmod 742 file.txt"),{out:[]};
+  const p=resolve(t),nd=nodeAt(p.arr);
+  if(!nd)return errm(`chmod: cannot access '${t}': No such file or directory`),{out:[]};
+  const pre=nd.type==="dir"?"d":"-";
+  nd.perm=pre+[...nums].map(symTri).join("");
+  okm(`permissions set: ${nums} → ${nd.perm} on ${t}`);return{out:[]};}
+
+ /* --- calculators --- */
+ case "bc":{
+  const expr=(stdin??O(args).join(" ")??"").replace(/scale=\d+;?/g,"").trim();
+  if(!/^[-0-9+*/%(). ]+$/.test(expr))return errm("bc: only arithmetic expressions supported"),{out:[]};
+  let v;try{v=new Function("return ("+expr+")")()}catch(e){return errm("bc: syntax error"),{out:[]};}
+  return{out:[String(Math.round(v*1000)/1000)]};}
+ case "xcalc":okm("🧮 launching GUI calculator… (window pops up in a real desktop session)");return{out:[]};
+
+ /* --- openers --- */
+ case "gnome-open":case "eog":{
+  okm(`🖼️ opening ${O(args)[0]||"file"} in ${cl==="eog"?"Eye of GNOME":"GNOME PDF viewer"}… (GUI simulation)`);return{out:[]};}
+
+ /* --- pipes consumers --- */
+ case "tee":{
+  const t=O(args)[0];
+  if(t){const p=resolve(t),par=nodeAt(p.arr.slice(0,-1));
+   if(par&&par.type==="dir")par.children[p.arr.at(-1)]=F((stdin||[]).join("\n")+"\n"),okm(`📄 saved output → ${t}`);}
+  return{out:stdin||[]};}
+ case "wc":{
+  const t=O(args)[0];let lines=null;
+  if(stdin!==null)lines=stdin;
+  else{const c=readFile(t);if(c===null)return{out:[]};lines=c.split("\n");if(lines.at(-1)==="")lines.pop();}
+  const w=lines.join(" ").split(/\s+/).filter(Boolean).length,ch=lines.join("\n").length+(lines.length?1:0);
+  return{out:has("l")?[lines.length+" "+(t||"(pipe)")]:has("w")?[w+" "+(t||"")]:has("c")?[ch+" "+(t||"")]:[`${lines.length} ${w} ${ch} ${t||""}`]};}
+
+ default:
+  return errm(`${cl}: command not found — type 'help' for the playable list`);
+}}
+
+/* small shared bits */
+function Ptime(s){return String(s).replace(":","").padEnd(5);}
+function ioDemo(out){txt("(display truncated to 25 lines)","text-slate-500");return out;}
+function rmCmd(paths,has,stdin){
+ // expand globs to concrete children
+ let jobs=[];
+ for(let raw of paths){
+  for(const p0 of expandBraces(raw)){
+   const p=resolve(p0),par=nodeAt(p.arr.slice(0,-1)),nm=p.arr.at(-1);
+   if(!par||par.type!=="dir"){errm(`rm: cannot remove '${p0}': No such file or directory`);continue;}
+   if(p0.includes("*")||p0.includes("?")){
+    const re=globRe(p0);
+    Object.keys(par.children).filter(k=>re.test(k)).forEach(k=>jobs.push({par,k,name:k}));
+    continue;}
+   jobs.push({par,k:nm,name:p0});}}
+ let force=has("f"),rec=has("r"),ask=has("i");
+ if(force&&!ask){jobs.forEach(({par,k,name})=>finalize(par,k));return{out:[]};}
+ confirmQ={jobs,j:0,rec,force};          // interactive queue
+ askNext();return{out:[],stop:true};
+}
+function askNext(){
+ const Q=confirmQ;
+ while(Q.j<Q.jobs.length){
+  const job=Q.jobs[Q.j];
+  if(job.par&&job.par.children[job.k]){
+   txt(`rm: remove '${job.name}'? (y/n)      ⚠️ ${job.par.children[job.k].type==="dir"&&!job.rec?"directory needs -r":""}`,"text-yellow-400");
+   return;}
+  Q.j++;}
+ confirmQ=null;promptSpan();
+}
+function finalize(par,k){
+ const wasDir=par.children[k]?.type==="dir";
+ if(wasDir&&["mkdir","rmdir"].includes("")) {}
+ delete par.children[k];
+}
+function handleConfirm(ans){
+ const Q=confirmQ,a=ans.toLowerCase();
+ const job=Q.jobs[Q.j];
+ if(a==="y"){const nd=job.par.children[job.k];
+  if(nd&&nd.type==="dir"&&!Q.rec)errm(`rm: cannot remove '${job.name}': Is a directory  (need -r)`);
+  else{delete job.par.children[job.k];okm(`removed: ${job.name}`);}}
+ else if(a!=="n")txt("please answer y or n","text-yellow-400");
+ Q.j++;confirmQ=Q;askNext();
+}
+function mvcp(cl,two,has,stdin){
+ if(two.length<2)return errm(cl+": missing file operand"),{out:[]};
+ const sp=resolve(two[0]),sn=nodeAt(sp.arr),name=sp.arr.at(-1);
+ if(!sn)return errm(`${cl}: cannot stat '${two[0]}': No such file or directory`),{out:[]};
+ if(sn.type==="dir"&&!has("r"))return errm(`${cl}: ${two[0]}: Is a directory (need -r — experiment with files first!)`),{out:[]};
+ const dp=resolve(two[1]),dn=nodeAt(dp.arr);
+ const par=dn&&dn.type==="dir"?dn:nodeAt(dp.arr.slice(0,-1));
+ if(!par||par.type!=="dir")return errm(`${cl}: target '${two[1]}' is not valid`),{out:[]};
+ const newName=dn&&dn.type==="dir"?name:dp.arr.at(-1);
+ const clone=(n,depth=0)=>n.type==="dir"?{type:"dir",perm:n.perm,children:Object.fromEntries(Object.entries(n.children).map(([k,v])=>[k,clone(v,depth+1)]))}:{type:"file",perm:n.perm,content:n.content};
+ const val=cl==="mv"?sn:clone(sn);
+ par.children[newName]=val;
+ if(cl==="mv"&&!( dn&&dn.type==="dir"&&resolve(two[0]).arr.slice(0,-1).join("/")===dp.arr.join("/") ))
+  {/* remove from origin unless copying or moving into itself */
+   if(!(dn&&dn.type==="dir"&&dp.arr.join("/").startsWith(sp.arr.join("/"))))
+   {const op=nodeAt(sp.arr.slice(0,-1));if(op)delete op.children[name];}}
+ return okm(`${cl==="mv"?"moved/renamed":"copied"} → ${dp.arr.length<=2&&sp.arr[0]==="home"?newName:dp.arr.join("/")} ✓`),{out:[]};
+}
+function textTools(cl,args,Nv,has,named,stdin,readFile,O){
+ if(cl==="nl"){const c=readFile(O(args)[0]);if(c===null)return{out:[]};
+  const ls=c.split("\n");if(ls.at(-1)==="")ls.pop();
+  return{out:ls.map((l,i)=>String(i+1).padStart(6)+"\t"+l)};}
+ if(cl==="head"||cl==="tail"){const n=Nv(args)||10,c=readFile(O(args)[0]);
+  if(c===null)return{out:[]};let ls=c.split("\n");if(ls.at(-1)==="")ls.pop();
+  return{out:cl==="head"?ls.slice(0,n):ls.slice(-n)};}
+ if(cl==="sed")return sedExec(O(args),has,readFile,stdin);
+ return{out:[]};
+}
+function sedExec(argList,has,readFile,stdin){
+ const pattern=argList[0],fname=argList[1];
+ let ls;
+ if(stdin)ls=[...stdin];
+ else{const c=readFile(fname);if(c===null)return{out:[]};ls=c.split("\n");if(ls.at(-1)==="")ls.pop();}
+ const nFlag=has("n");let m;
+ if(m=pattern.match(/^(\d+)(?:,(\d+))?([pd])$/)){
+  const a=+m[1],b=m[2]?+m[2]:a,op=m[3],res=[];
+  ls.forEach((l,i)=>{const ln=i+1,inR=ln>=a&&ln<=b;
+   if(op==="p"){if(inR&&nFlag)res.push(l);else if(inR&&!nFlag)res.push(l,l);else if(!inR&&!nFlag)res.push(l);}
+   else{if(!inR)res.push(l);}});
+  return{out:res};}
+ if(m=pattern.match(/^s(.)(.+?)\1(.+?)\1(g)?$/)){
+  const [,d,from,to,gl]=m,rx=new RegExp(from,gl?"g":""),res=ls.map(l=>l.replace(rx,to));
+  return{out:nFlag?[]:res};}
+ return errm(`sed: unsupported script '${pattern}'  (examples: 10p · 2,5p · 10d · s/a/b/ · s/a/b/g)`),{out:[]};
+}
+
+/* ─── write-mode ─── */
+function handleWrite(raw){
+ if(raw.trim()==="EOF"){
+  const p=resolve(writeTarget),par=nodeAt(p.arr.slice(0,-1)),nm=p.arr.at(-1);
+  const body=hist._wb??(hist._wb=[]);                                  // collected lines
+  const text=body.join("\n")+"\n";body.forEach(()=>{});
+  par.children[nm]=(writeAppend&&par.children[nm])?F(par.children[nm].content+text):F(text);
+  okm(`💾 saved ${body.length} line(s) → ${nm}`);mode="shell";hist._wb=[];writeTarget=null;return;}
+ hist._wb.push(raw);
+ txt(raw,"text-slate-400");
+}
+
+/* ─── sample chips ─── */
+const SAMPLES=["pwd","ls -a","ls -lrth","mkdir -p Asia/{India/Delhi,Pakistan/Lahore}","touch a.txt b.txt c.txt",
+ "rm *.txt","cd ..","cd -","cat > story.txt","echo \"2+(3*4)\" | bc","ls | tee snap.txt","du -sh projects",
+ "chmod 742 file.txt","ls -l","grep -i linux file.txt","find . -name '*.log'","history","clear"];
+SAMPLES.forEach(s=>{const b=document.createElement("button");
+ b.className="text-[11px] font-mono px-2 py-1 rounded-md bg-slate-800 hover:bg-cyan-700 text-slate-300 transition";
+ b.textContent=s;b.onclick=()=>{$("termIn").value=s;$("termIn").focus();};
+ $("samples").appendChild(b);});
+
+/* ─── init ─── */
+buildChips();render();fillDates();bootBanner();
+</script>
+</body>
+</html>
